@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Интерактивное задание: Весенний лес</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #f2fbf2, #e8f5e8);
+      color: #2d6b30;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 0 auto;
+      padding: 30px;
+      background-color: #ffffff;
+      border-radius: 25px;
+      box-shadow: 0 10px 30px rgba(0, 100, 0, 0.12);
+      text-align: center;
+    }
+
+    .instruction {
+      text-align: left;
+      font-size: 18px;
+      line-height: 1.7;
+      color: #2d6b30;
+      margin-bottom: 25px;
+      padding: 18px;
+      background-color: #f0f8f0;
+      border-radius: 16px;
+      border-left: 6px solid #66bb6a;
+    }
+
+    .title {
+      font-size: 36px;
+      color: #2e7d32;
+      margin: 15px 0 30px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .text {
+      text-align: left;
+      font-size: 20px;
+      line-height: 2.4;
+      margin-top: 25px;
+    }
+
+    /* Красная строка (обрамление абзаца) */
+    .text p::first-line {
+      text-indent: 2em;
+    }
+
+    .gap {
+      display: inline-block;
+      width: 135px;
+      height: 46px;
+      border: 2px dashed #8bc34a;
+      border-radius: 14px;
+      margin: 0 6px;
+      vertical-align: middle;
+      background-color: #f8fff8;
+      position: relative;
+    }
+
+    .word-bank {
+      margin: 35px 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .word {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 115px;
+      height: 40px;
+      background-color: #c8e6c9;
+      color: #1b5e20;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+      transition: all 0.2s ease;
+    }
+
+    .word:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+    }
+
+    .btn {
+      margin-top: 20px;
+      padding: 14px 32px;
+      font-size: 20px;
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+      transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .btn:hover {
+      background-color: #388e3c;
+      transform: translateY(-2px);
+    }
+
+    .correct {
+      border-color: #43a047 !important;
+      background-color: #e8f5e8 !important;
+      animation: success-glow 0.9s ease;
+    }
+
+    .incorrect {
+      border-color: #e53935 !important;
+      background-color: #ffebee !important;
+      animation: shake 0.6s ease;
+    }
+
+    @keyframes success-glow {
+      0% { box-shadow: 0 0 0 0 rgba(67, 160, 71, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(67, 160, 71, 0); }
+      100% { box-shadow: none; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Текст задания -->
+    <div class="instruction">
+      <strong>Задание:</strong> В тексте пропущен ряд слов.Выберите из предлагаемого списка слова, которые необходимо вставить на место пропусков.
+    </div>
+
+    <!-- Заголовок -->
+    <div class="title">Весенний лес</div>
+
+    <!-- Основной текст с пропусками -->
+    <div class="text">
+      <p>
+        Май. Я иду по лесной <span class="gap" id="gap1"></span>.
+        Светит яркое <span class="gap" id="gap2"></span>.
+        Солнечные <span class="gap" id="gap3"></span> весело прыгают по кронам <span class="gap" id="gap4"></span>.
+        На высокой сосне примостился <span class="gap" id="gap5"></span>.
+        Далеко слышен его дробный <span class="gap" id="gap6"></span>.
+        В траве зашуршала <span class="gap" id="gap7"></span>.
+        Из-под ног выскользнула длиннохвостая <span class="gap" id="gap8"></span>.
+      </p>
+    </div>
+
+    <!-- Блок с плашками-ответами -->
+    <div class="word-bank" id="wordBank"></div>
+
+    <!-- Кнопка проверки -->
+    <button class="btn" onclick="checkAnswers()">Проверить</button>
+  </div>
+
+  <script>
+    // Слова и правильный порядок
+    const words = ["тропинке", "солнце", "лучи", "деревьев", "дятел", "стук", "мышка", "ящерица"];
+    const correctOrder = ["тропинке", "солнце", "лучи", "деревьев", "дятел", "стук", "мышка", "ящерица"];
+
+    // Перемешиваем массив
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Создание плашек
+    function initWords() {
+      const bank = document.getElementById("wordBank");
+      bank.innerHTML = "";
+      const shuffled = shuffle(words);
+      shuffled.forEach(word => {
+        const wordEl = document.createElement("div");
+        wordEl.className = "word";
+        wordEl.textContent = word;
+        wordEl.draggable = true;
+        wordEl.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text", word);
+        });
+        bank.appendChild(wordEl);
+      });
+    }
+
+    // Разрешаем перетаскивание в поля
+    document.querySelectorAll(".gap").forEach(gap => {
+      gap.addEventListener("dragover", e => e.preventDefault());
+      gap.addEventListener("drop", function(e) {
+        e.preventDefault();
+        if (this.children.length === 0) {
+          const word = e.dataTransfer.getData("text");
+          this.textContent = word;
+          this.classList.remove("correct", "incorrect");
+          // Удаляем использованное слово из банка
+          const tile = Array.from(document.querySelectorAll(".word"))
+                           .find(el => el.textContent === word);
+          if (tile) tile.remove();
+        }
+      });
+    });
+
+    // Проверка ответов
+    function checkAnswers() {
+      const gaps = document.querySelectorAll(".gap");
+      let allFilled = true;
+      let allCorrect = true;
+
+      // Проверяем, все ли поля заполнены
+      gaps.forEach(gap => {
+        if (!gap.textContent.trim()) {
+          allFilled = false;
+          gap.classList.add("incorrect");
+        }
+      });
+
+      if (!allFilled) {
+        alert("❗ Заполните все пропуски!");
+        return;
+      }
+
+      // Проверяем правильность
+      gaps.forEach((gap, index) => {
+        const userAnswer = gap.textContent.trim();
+        if (userAnswer === correctOrder[index]) {
+          gap.classList.add("correct");
+        } else {
+          allCorrect = false;
+          gap.classList.add("incorrect");
+        }
+      });
+
+      if (allCorrect) {
+        alert("🎉 Молодец! Все ответы верны!");
+      } else {
+        alert("❌ Есть ошибки. Попробуйте ещё раз.");
+        // Очищаем поля
+        gaps.forEach(gap => {
+          gap.textContent = "";
+          gap.classList.remove("correct", "incorrect");
+        });
+        // Возвращаем плашки
+        initWords();
+      }
+    }
+
+    // Инициализация при загрузке
+    window.onload = initWords;
+  </script>
+</body>
+</html>
